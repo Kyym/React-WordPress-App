@@ -1,26 +1,18 @@
-import { PostsState } from "./types";
+// src/storage/reducers/posts.ts
+
 import {
   FETCH_POSTS_REQUEST,
   FETCH_POSTS_SUCCESS,
   FETCH_POSTS_FAILURE,
-} from "../actions/actionTypes";
+} from "../actions/posts";
 
-// Action type
-export type PostsAction =
-  | { type: typeof FETCH_POSTS_REQUEST }
-  | { type: typeof FETCH_POSTS_SUCCESS; payload: any[] } // Update the type of payload as needed
-  | { type: typeof FETCH_POSTS_FAILURE; payload: string };
-
-const initialState: PostsState = {
+const initialState = {
   posts: [],
   loading: false,
   error: null,
 };
 
-const postsReducer = (
-  state: PostsState = initialState,
-  action: PostsAction,
-): PostsState => {
+export default function postsReducer(state = initialState, action: any) {
   switch (action.type) {
     case FETCH_POSTS_REQUEST:
       return { ...state, loading: true, error: null };
@@ -31,6 +23,4 @@ const postsReducer = (
     default:
       return state;
   }
-};
-
-export default postsReducer;
+}

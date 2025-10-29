@@ -1,40 +1,51 @@
-import ImageCarousel from "@components/ImageCarousel";
-import WordPressPost from "@components/WordPressPost";
-import { usePosts } from "@storage/hooks/usePosts"; // Adjust the import path based on your project structure
-import { decodeText } from "@utils/helper";
-import { globalStyles, imageCarouselStyle } from "@utils/styles";
-import React, { useEffect } from "react";
-import { View, ScrollView, RefreshControl } from "react-native";
+import React from "react";
+import { ScrollView, View, Text, Dimensions } from "react-native";
+import RenderHTML from "react-native-render-html";
+import { usePosts } from "@storage/hooks/usePosts";
 
-const ExplorePage: React.FC = () => {
-  const { posts, loading, error, refetchPosts } = usePosts();
-  console.log(posts);
-  useEffect(() => {
-    // Do something with posts, loading, error
-  }, [posts, loading, error]);
+const { width } = Dimensions.get("window");
+
+export default function ExploreScreen() {
+  const { posts, loading, error } = usePosts();
+
+  if (loading) return <Text>Loading posts...</Text>;
+  if (error) return <Text>Error loading posts: {error}</Text>;
 
   return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <View style={imageCarouselStyle.wrapper}>
-        <ImageCarousel featuredPosts={posts} />
-      </View>
-      <ScrollView
-        style={globalStyles.scrollViewContainer}
-        refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={refetchPosts} />
-        }
-      >
-        {posts.map((item, index) => (
-          <WordPressPost
-            imageUrl={item.jetpack_featured_media_url}
-            title={decodeText(item.title.rendered)}
-            excerpt={decodeText(item.excerpt.rendered)}
-            key={index}
-          />
-        ))}
-      </ScrollView>
-    </View>
-  );
-};
+    <ScrollView style={{ flex: 1, backgroundColor: "#f4f4f4" }}>
+      {posts.map((post) => (
+        <View
+          key={post.id}
+          style={{
+            margin: 12,
+            padding: 16,
+            backgroundColor: "white",
+            borderRadius: 12,
+            shadowColor: "#000",
+            shadowOpacity: 0.1,
+            shadowRadius: 6,
+            elevation: 3,
+          }}
+        >
+          {/* Post Title */}
+          <Text
+            style={{
+              fontSize: 18,
+              fontWeight: "bold",
+              marginBottom: 8,
+              color: "#222",
+            }}
+          >
+            {post.title.rendered}
+          </Text>
 
-export default ExplorePage;
+          {/* Post Content */}
+          <RenderHTML
+            contentWidth={width - 64}
+            source={{ html: post.content.rendered }}
+          />
+        </View>
+      ))}
+    </ScrollView>
+  );
+}

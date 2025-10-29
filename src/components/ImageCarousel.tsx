@@ -1,46 +1,46 @@
-import { decodeText } from "@utils/helper";
-import { imageCarouselStyle } from "@utils/styles";
 import React from "react";
-import { View, Text, ImageBackground } from "react-native";
-import Swiper from "react-native-swiper";
-interface ImageCarouselProps {
-  featuredPosts: {
-    id: number;
-    title: {
-      rendered: string;
-    };
-    jetpack_featured_media_url: string; // Replace with the actual field in your WordPress setup
-    excerpt: {
-      rendered: string;
-    };
-  }[];
+import { View, Text, ImageBackground, TouchableOpacity } from "react-native";
+import { SwiperFlatList } from "react-native-swiper-flatlist";
+import { decode } from "html-entities";
+import { imageCarouselStyle } from "../styles/imageCarouselStyle";
+
+interface Post {
+  id: number;
+  title: { rendered: string };
+  jetpack_featured_media_url: string;
 }
 
-const ImageCarousel: React.FC<ImageCarouselProps> = ({ featuredPosts }) => {
+interface ImageCarouselProps {
+  featuredPosts: Post[];
+  onPressPost?: (post: Post) => void;
+}
+
+const ImageCarousel: React.FC<ImageCarouselProps> = ({ featuredPosts, onPressPost }) => {
   return (
-    <Swiper
-      style={imageCarouselStyle.wrapper}
-      showsButtons={false}
-      autoplay
-      autoplayTimeout={4}
-      activeDotColor="#fff"
-      key={featuredPosts.length}
-    >
-      {featuredPosts.map((post, index) => (
-        <View key={index}>
-          <ImageBackground
-            source={{ uri: post.jetpack_featured_media_url }}
-            imageStyle={imageCarouselStyle.imageBackground}
-          >
-            <View style={imageCarouselStyle.overlay}>
-              <Text style={imageCarouselStyle.title}>
-                {decodeText(post.title.rendered)}
-              </Text>
-            </View>
-          </ImageBackground>
-        </View>
-      ))}
-    </Swiper>
+    <View style={imageCarouselStyle.wrapper}>
+      <SwiperFlatList
+        autoplay
+        autoplayDelay={3}
+        autoplayLoop
+        showPagination
+      >
+        {featuredPosts.map((post) => (
+          <TouchableOpacity key={post.id} activeOpacity={0.9} onPress={() => onPressPost?.(post)}>
+            <ImageBackground
+              source={{ uri: post.jetpack_featured_media_url }}
+              resizeMode="cover"
+              style={imageCarouselStyle.slide}
+            >
+              <View style={imageCarouselStyle.overlay}>
+                <Text style={imageCarouselStyle.title}>
+                  {decode(post.title.rendered)}
+                </Text>
+              </View>
+            </ImageBackground>
+          </TouchableOpacity>
+        ))}
+      </SwiperFlatList>
+    </View>
   );
 };
 

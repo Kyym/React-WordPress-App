@@ -1,20 +1,9 @@
-import { combineReducers, Reducer } from "redux";
+import { combineReducers } from "redux";
+import someReducer from "./someReducer";
 
-import postsReducer from "./posts";
-import { PostsState } from "./types";
-
-// Define the type for the combined state
-export interface RootState {
-  posts: PostsState;
-  // Add other slices of state as needed
-}
-
-// Define the type for the combined reducer
-export type CombinedReducer = Reducer<RootState>;
-
-const rootReducer: CombinedReducer = combineReducers<RootState>({
-  posts: postsReducer,
-  // Add other slices of state as needed
+const rootReducer = combineReducers({
+  posts: someReducer, // now state.posts will exist
 });
 
+export type RootState = ReturnType<typeof rootReducer>;
 export default rootReducer;

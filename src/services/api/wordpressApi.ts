@@ -1,22 +1,37 @@
+// src/api/wordpressApi.ts
+
 import { API_BASE_URL } from "@utils/constants";
-import axios, { AxiosResponse } from "axios";
 
-const api = axios.create({
-  baseURL: API_BASE_URL, // Replace with your actual URL
-});
+export async function getPosts() {
+  const response = await fetch(`${API_BASE_URL}/posts?_embed`);
+  if (!response.ok) throw new Error("Failed to fetch posts");
+  const data = await response.json();
 
-const handleRequest = async <T>(request: Promise<AxiosResponse<T>>) => {
-  try {
-    const response = await request;
-    return Array.isArray(response.data) ? response.data : [response.data];
-  } catch (error) {
-    throw error;
-  }
-};
+  return data.map((post: any) => ({
+    id: post.id,
+    title: post.title.rendered,
+    excerpt: post.excerpt.rendered,
+    image:
+      post._embedded?.["wp:featuredmedia"]?.[0]?.source_url ||
+      "https://via.placeholder.com/600x400?text=No+Image",
+    date: post.date,
+    slug: post.slug,
+  }));
+}
 
-export const get = <T>(url: string) => handleRequest<T>(api.get(url));
-export const post = <T>(url: string, data: any) =>
-  handleRequest<T>(api.post(url, data));
-export const put = <T>(url: string, data: any) =>
-  handleRequest<T>(api.put(url, data));
-export const del = <T>(url: string) => handleRequest<T>(api.delete(url));
+export async function getPost(id: number) {
+  const response = await fetch(`${API_BASE_URL}/posts/${id}?_embed`);
+  if (!response.ok) throw new Error(`Failed to fetch post ${id}`);
+  const post = await response.json();
+
+  return {
+    id: post.id,
+    title: post.title.rendered,
+    content: post.content.rendered,
+    image:
+      post._embedded?.["wp:featuredmedia"]?.[0]?.source_url ||
+      "https://via.placeholder.com/600x400?text=No+Image",
+    date: post.date,
+    slug: post.slug,
+  };
+}
